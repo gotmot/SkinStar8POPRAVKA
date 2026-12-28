@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.settings }} — SkinStar{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:600px; margin:0 auto;">
+    <h1 style="margin-top:0; font-size:22px;">{{ t.settings }}</h1>
+    <form method="post" style="display:grid; gap:14px;">
+      {% csrf_token %}
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <label for="id_lang">{% if ui_lang == 'en' %}Language{% else %}Язык{% endif %}</label>
+          <select id="id_lang" name="language">
+            <option value="ru" {% if profile.language == 'ru' %}selected{% endif %}>Русский</option>
+            <option value="en" {% if profile.language == 'en' %}selected{% endif %}>English</option>
+          </select>
+        </div>
+        <div>
+          <label for="id_region">{% if ui_lang == 'en' %}Region{% else %}Регион{% endif %}</label>
+          <select id="id_region" name="region">
+            <option value="RU" {% if profile.region == 'RU' %}selected{% endif %}>RU</option>
+            <option value="EU" {% if profile.region == 'EU' %}selected{% endif %}>EU</option>
+            <option value="US" {% if profile.region == 'US' %}selected{% endif %}>US</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="id_retention">{% if ui_lang == 'en' %}Support retention{% else %}Хранение сообщений поддержки{% endif %}</label>
+        <select id="id_retention" name="message_retention">
+          <option value="never" {% if profile.message_retention == 'never' %}selected{% endif %}>{% if ui_lang == 'en' %}Never{% else %}Никогда{% endif %}</option>
+          <option value="24h" {% if profile.message_retention == '24h' %}selected{% endif %}>24h</option>
+          <option value="7d" {% if profile.message_retention == '7d' %}selected{% endif %}>7d</option>
+        </select>
+      </div>
+      <label style="display:flex; align-items:center; gap:10px; color:var(--text);">
+        <input type="checkbox" name="notifications_enabled" style="width:auto;" {% if profile.notifications_enabled %}checked{% endif %}>
+        {% if ui_lang == 'en' %}Deal and support notifications{% else %}Уведомления о сделках и ответах поддержки{% endif %}
+      </label>
+      <label style="display:flex; align-items:center; gap:10px; color:var(--text);">
+        <input type="checkbox" name="auto_clear_cache" style="width:auto;" {% if profile.auto_clear_cache %}checked{% endif %}>
+        {% if ui_lang == 'en' %}Auto-clear cache{% else %}Автоочистка кэша{% endif %} ({{ profile.cache_percent }}%)
+      </label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" type="submit">{{ t.save }}</button>
+        <button class="btn" type="submit" name="clear_cache" value="1">{% if ui_lang == 'en' %}Clear cache{% else %}Очистить кэш{% endif %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — SkinStar{% endblock %}
+{% block nav %}
+  <nav class="nav">
+    <a href="{% url 'login' %}">Войти</a>
+    <span class="star-spinner" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.7 6.3L21.5 9l-5.1 4.4L18 20.1 12 16.5 6 20.1l1.6-6.7L2.5 9l6.8-.7L12 2z"/>
+      </svg>
+    </span>
+  </nav>
+{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:440px; margin:24px auto; display:grid; gap:16px;">
+    <div>
+      <h1 style="margin:0; font-size:24px;">Регистрация</h1>
+      <div style="color:var(--muted); font-size:13px; margin-top:4px;">
+        Стартовый баланс нового аккаунта — 0.00 ₽.
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'register' %}" style="display:grid; gap:14px;">
+      {% csrf_token %}
+      <div>
+        <label for="id_username">Логин</label>
+        <input id="id_username" name="username" type="text" value="{{ username|default:'' }}" autocomplete="username" required>
+      </div>
+      <div>
+        <label for="id_email">Email (необязательно)</label>
+        <input id="id_email" name="email" type="email" value="{{ email|default:'' }}" autocomplete="email">
+      </div>
+      <div>
+        <label for="id_password">Пароль</label>
+        <input id="id_password" name="password" type="password" autocomplete="new-password" required>
+      </div>
+      <div>
+        <label for="id_password2">Повторите пароль</label>
+        <input id="id_password2" name="password2" type="password" autocomplete="new-password" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Создать аккаунт</button>
+    </form>
+
+    <div style="display:flex; justify-content:space-between; gap:12px; font-size:13px; color:var(--muted); border-top:1px solid var(--border); padding-top:12px;">
+      <span>Уже есть аккаунт? <a href="{% url 'login' %}" style="color:var(--text); text-decoration:underline;">Войти</a></span>
+      <a href="{% url 'privacy_policy' %}" style="text-decoration:underline;">Политика конфиденциальности</a>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Маркет — SkinStar{% endblock %}
+{% block head %}
+<style>
+  .market-filters {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .skins-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+  }
+  .skin-card {
+    display: grid;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    will-change: transform;
+  }
+  .skin-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  }
+  .skin-thumb-wrap {
+    height: 150px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 10px;
+  }
+  .skin-thumb-wrap img,
+  .skin-icon {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: transform 0.18s ease;
+    will-change: transform;
+  }
+  .skin-card:hover .skin-thumb-wrap img,
+  .skin-card:hover .skin-icon,
+  .skin-icon:hover {
+    transform: translateY(-4px);
+  }
+  .skin-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .skin-price {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  @media (max-width: 820px) {
+    .market-filters { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skin-card,
+    .skin-thumb-wrap img,
+    .skin-icon {
+      transition: none;
+      will-change: auto;
+    }
+    .skin-card:hover,
+    .skin-card:hover .skin-thumb-wrap img,
+    .skin-card:hover .skin-icon,
+    .skin-icon:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+</style>
+{% endblock %}
+{% block content %}
+  <div style="display:grid; gap:16px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+      <h1 style="margin:0; font-size:24px;">Маркет</h1>
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'skin_create' %}">Выставить лот</a>
+      {% endif %}
+    </div>
+
+    <form method="get" class="market-filters">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск по названию или игре...">
+      <select name="game">
+        {% for g in games %}
+          <option value="{{ g }}" {% if selected_game == g %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+      <select name="rarity">
+        {% for r in rarities %}
+          <option value="{{ r }}" {% if selected_rarity == r %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Найти</button>
+    </form>
+
+    <div class="skins-grid">
+      {% for skin in skins %}
+        <a href="{% url 'skin_detail' skin.id %}" class="skin-card">
+          <div class="skin-thumb-wrap">
+            {% if skin.image %}
+              <img src="{{ skin.image.url }}" alt="{{ skin.title }}" class="skin-icon">
+            {% else %}
+              <span class="skin-icon" style="color:var(--muted); font-size:13px;">{{ skin.game }}</span>
+            {% endif %}
+          </div>
+          <div style="display:grid; gap:4px;">
+            <strong style="font-size:15px;">{{ skin.title }}</strong>
+            <div class="skin-meta">
+              <span>{{ skin.game }} · {{ skin.wear }}</span>
+              <span>{{ skin.rarity }}</span>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:10px;">
+            <span class="skin-price">{{ skin.price }} ₽</span>
+            <span style="font-size:12px; color:var(--muted);">float {{ skin.float_value }}</span>
+          </div>
+        </a>
+      {% empty %}
+        <div class="card" style="color:var(--muted);">Лотов по выбранным фильтрам нет.</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

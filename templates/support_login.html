@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход в поддержку — SkinStar{% endblock %}
+{% block content %}
+<section class="profile-card" style="max-width: 420px; margin: 0 auto;">
+  <h1>Вход для поддержки</h1>
+  {% if error %}
+    <div class="ban-banner">{{ error }}</div>
+  {% endif %}
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="Логин" required>
+    <input type="password" name="password" placeholder="Пароль" required>
+    <button type="submit" class="btn-primary">Войти в панель</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+:root {
+  --bg: #0f1218;
+  --card: #181d27;
+  --text: #eef2f7;
+  --muted: #9aa5b4;
+  --accent: #4f8cff;
+  --danger: #e5484d;
+  --border: rgba(255, 255, 255, 0.1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; border-bottom: 1px solid var(--border); }
+.brand { color: var(--text); font-weight: 700; text-decoration: none; }
+.nav-links { display: flex; gap: 16px; }
+.nav-links a { color: var(--muted); text-decoration: none; }
+.nav-links a:hover { color: var(--text); }
+.page-wrap { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+.profile-card, .admin-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+.profile-head { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
+.avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent); }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+textarea, input[type="text"], input[type="password"] {
+  width: 100%; background: #10141c; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+}
+.ban-banner { background: rgba(229, 72, 77, 0.16); border: 1px solid var(--danger); padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; }
+.badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(79, 140, 255, 0.18); font-size: 13px; }
+.muted { color: var(--muted); }
+.btn-primary { background: var(--accent); color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; width: fit-content; }
+.btn-premium { background: #f59e0b; color: #111; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }

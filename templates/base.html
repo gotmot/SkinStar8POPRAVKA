@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ ui_lang|default:'ru' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SkinStar{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --panel: #141414;
+      --panel-2: #1f1f1f;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --accent: #ffffff;
+      --accent-text: #0a0a0a;
+      --border: rgba(255, 255, 255, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    a { color: inherit; text-decoration: none; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 13px 24px;
+      background: rgba(10, 10, 10, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.6px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .nav a, .nav button.nav-link {
+      padding: 7px 12px; border-radius: 8px; color: var(--muted); font-size: 14px;
+      border: 1px solid transparent; background: transparent; cursor: pointer; font-family: inherit;
+    }
+    .nav a:hover, .nav button.nav-link:hover {
+      color: var(--text); background: var(--panel); border-color: var(--border);
+    }
+    .balance-pill {
+      padding: 7px 12px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 600; white-space: nowrap;
+    }
+    .star-spinner {
+      width: 32px; height: 32px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); color: var(--text); flex-shrink: 0;
+    }
+    .star-spinner svg { width: 16px; height: 16px; animation: skinstar-spin 9s linear infinite; }
+    @keyframes skinstar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .star-spinner svg { animation: none; } }
+    .container { max-width: 1160px; margin: 0 auto; padding: 26px 20px 56px; }
+    .messages { display: grid; gap: 10px; margin-bottom: 18px; }
+    .msg { padding: 12px 16px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); font-size: 14px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-size: 14px;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .footer {
+      max-width: 1160px; margin: 0 auto 28px; padding: 0 20px;
+      display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px;
+    }
+    .footer a:hover { color: var(--text); }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% if user.is_authenticated and user.is_staff %}{% url 'staff_panel' %}{% elif user.is_authenticated %}{% url 'market' %}{% else %}{% url 'login' %}{% endif %}">SkinStar</a>
+    {% block nav %}
+      <nav class="nav">
+        {% if user.is_authenticated and user.is_staff %}
+          <a href="{% url 'staff_panel' %}">Панель админа</a>
+          <a href="{% url 'support' %}">Поддержка</a>
+          <form method="post" action="{% url 'logout' %}" style="display:inline; margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="nav-link">Выйти</button>
+          </form>
+        {% elif user.is_authenticated %}
+          <a href="{% url 'market' %}">{{ t.market|default:'Маркет' }}</a>
+          <a href="{% url 'inventory' %}">{{ t.inventory|default:'Инвентарь' }}</a>
+          <a href="{% url 'skin_create' %}">{{ t.create_lot|default:'Выставить лот' }}</a>
+          <a href="{% url 'support' %}">{{ t.support|default:'Поддержка' }}</a>
+          <a href="{% url 'settings' %}">{{ t.settings|default:'Настройки' }}</a>
+          <a href="{% url 'privacy' %}">{{ t.privacy|default:'Приватность' }}</a>
+          <a href="{% url 'profile' %}">{{ user.username }}</a>
+          {% if profile and profile.show_balance %}
+            <a class="balance-pill" href="{% url 'inventory' %}#topup">{{ profile.balance }} ₽ · +</a>
+          {% endif %}
+          <form method="post" action="{% url 'logout' %}" style="display:inline; margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="nav-link">{{ t.logout|default:'Выйти' }}</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">{{ t.login|default:'Войти' }}</a>
+          <a href="{% url 'register' %}">{{ t.register|default:'Регистрация' }}</a>
+        {% endif %}
+        <span class="star-spinner" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2l2.7 6.3L21.5 9l-5.1 4.4L18 20.1 12 16.5 6 20.1l1.6-6.7L2.5 9l6.8-.7L12 2z"/>
+          </svg>
+        </span>
+      </nav>
+    {% endblock %}
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <div class="messages">
+        {% for message in messages %}
+          <div class="msg">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>SkinStar</span>
+    <a href="{% url 'privacy_policy' %}">Политика конфиденциальности</a>
+  </footer>
+</body>
+</html>

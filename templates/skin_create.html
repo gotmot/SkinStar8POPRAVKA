@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Выставить лот — SkinStar{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:620px; margin:0 auto;">
+    <h1 style="margin-top:0; font-size:22px;">Выставить скин на маркет</h1>
+    <form method="post" enctype="multipart/form-data" style="display:grid; gap:14px;">
+      {% csrf_token %}
+      <div>
+        <label for="id_title">Название</label>
+        <input id="id_title" name="title" type="text" required placeholder="Например: AK-47 | Redline">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div>
+          <label for="id_game">Игра</label>
+          <select id="id_game" name="game">
+            <option value="CS2">CS2</option>
+            <option value="Dota 2">Dota 2</option>
+            <option value="Rust">Rust</option>
+            <option value="VALORANT">VALORANT</option>
+          </select>
+        </div>
+        <div>
+          <label for="id_rarity">Редкость</label>
+          <select id="id_rarity" name="rarity">
+            <option value="covert">Тайное</option>
+            <option value="classified">Засекреченное</option>
+            <option value="restricted">Запрещённое</option>
+            <option value="arcana">Arcana</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+        <div>
+          <label for="id_wear">Состояние</label>
+          <select id="id_wear" name="wear">
+            <option value="FN">FN</option>
+            <option value="MW">MW</option>
+            <option value="FT">FT</option>
+            <option value="WW">WW</option>
+            <option value="BS">BS</option>
+          </select>
+        </div>
+        <div>
+          <label for="id_float">Float</label>
+          <input id="id_float" name="float_value" type="text" value="0.0150">
+        </div>
+        <div>
+          <label for="id_price">Цена (₽)</label>
+          <input id="id_price" name="price" type="text" required placeholder="1500.00">
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:180px 1fr; gap:12px; align-items:end;">
+        <div>
+          <label for="id_color">Акцент</label>
+          <input id="id_color" name="accent_color" type="color" value="#4f8cff" style="height:42px; padding:4px;">
+        </div>
+        <div>
+          <label for="id_image">Изображение</label>
+          <input id="id_image" name="image" type="file" accept="image/*">
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Опубликовать лот</button>
+    </form>
+  </div>
+{% endblock %}

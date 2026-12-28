@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Панель админа — SkinStar{% endblock %}
+{% block content %}
+  <div style="display:grid; gap:20px;">
+    <div class="card" style="display:grid; gap:14px;">
+      <h1 style="margin:0; font-size:22px;">Панель админа</h1>
+      <form method="post" style="display:grid; grid-template-columns:1fr 150px 120px 1fr auto; gap:10px; align-items:end;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="ban">
+        <div>
+          <label>Пользователь</label>
+          <input list="users_list" name="username" required placeholder="username">
+          <datalist id="users_list">{% for u in users %}<option value="{{ u.username }}">{% endfor %}</datalist>
+        </div>
+        <div>
+          <label>Тип</label>
+          <select name="ban_type">
+            <option value="temp">Временная</option>
+            <option value="permanent">Навсегда</option>
+          </select>
+        </div>
+        <div>
+          <label>Часов</label>
+          <input type="number" name="hours" value="24" min="1">
+        </div>
+        <div>
+          <label>Причина</label>
+          <input type="text" name="reason" placeholder="Нарушение правил">
+        </div>
+        <button class="btn btn-primary" type="submit">Забанить</button>
+      </form>
+
+      {% for ban in bans %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-top:1px solid var(--border); font-size:14px;">
+          <span><strong>{{ ban.username }}</strong> · {{ ban.duration_label }} · {{ ban.reason }}</span>
+          <form method="post" style="margin:0;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="unban">
+            <input type="hidden" name="ban_id" value="{{ ban.id }}">
+            <button class="btn" type="submit">Снять</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="card" style="display:grid; gap:12px;">
+      <h2 style="margin:0; font-size:18px;">Проблемы пользователей</h2>
+      {% for tkt in tickets %}
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 0; border-top:1px solid var(--border);">
+          <div>
+            <strong>#{{ tkt.id }} · {{ tkt.user.username }}</strong>
+            <span class="balance-pill" style="margin-left:8px;">
+              {% if tkt.status == 'resolved' %}
+                Решена задача
+              {% elif tkt.status == 'needs_help' %}
+                Нужна помощь
+              {% elif tkt.status == 'assigned' %}
+                В работе
+              {% else %}
+                На рассмотрении
+              {% endif %}
+            </span>
+            <div style="color:var(--muted); font-size:13px; margin-top:4px;">{{ tkt.problem }}</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <form method="post" action="{% url 'ticket_status' tkt.id %}" style="margin:0;">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="resolved">
+              <button class="btn" type="submit">Решена задача</button>
+            </form>
+            <form method="post" action="{% url 'ticket_status' tkt.id %}" style="margin:0;">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="needs_help">
+              <button class="btn" type="submit">Нужна помощь</button>
+            </form>
+            <form method="post" action="{% url 'ticket_status' tkt.id %}" style="margin:0;">
+              {% csrf_token %}
+              <input type="hidden" name="status" value="waiting">
+              <button class="btn" type="submit">На рассмотрении</button>
+            </form>
+            <a class="btn btn-primary" href="{% url 'support' %}?ticket={{ tkt.id }}">Ответить в чате</a>
+          </div>
+        </div>
+      {% empty %}
+        <div style="color:var(--muted);">Обращений пока нет.</div>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

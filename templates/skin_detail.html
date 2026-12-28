@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ skin.title }} — SkinStar{% endblock %}
+{% block content %}
+  <div class="card" style="display:grid; grid-template-columns: 320px 1fr; gap:24px; align-items:start;">
+    <div style="height:220px; border-radius:14px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at top, {{ skin.accent_color }} 0%, #182032 75%);">
+      {% if skin.image %}
+        <img src="{{ skin.image.url }}" alt="{{ skin.title }}" style="width:100%; height:100%; object-fit:cover;">
+      {% else %}
+        <span style="font-weight:700; font-size:20px;">{{ skin.game }}</span>
+      {% endif %}
+    </div>
+    <div style="display:grid; gap:14px;">
+      <div style="color:var(--muted); font-size:13px;">{{ skin.game }} · {{ skin.get_rarity_display }} · {{ skin.wear }}</div>
+      <h1 style="margin:0; font-size:26px;">{{ skin.title }}</h1>
+      <div style="font-size:28px; font-weight:700;">{{ skin.price }} ₽</div>
+      <div style="color:var(--muted); font-size:14px;">
+        Float: <strong>{{ skin.float_value }}</strong> ·
+        Статус: <strong>{% if skin.is_listed %}В продаже{% else %}Снят с продажи{% endif %}</strong> ·
+        Владелец: <strong>{% if skin.owner %}{{ skin.owner.username }}{% else %}Маркет{% endif %}</strong>
+      </div>
+
+      {% if can_buy %}
+        <form method="post" action="{% url 'skin_buy' skin.id %}">
+          {% csrf_token %}
+          <button class="btn btn-primary" type="submit">Купить за {{ skin.price }} ₽</button>
+        </form>
+      {% elif not user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'login' %}?next={% url 'skin_detail' skin.id %}">Войти для покупки</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h2 style="margin-top:0; font-size:18px;">История сделок</h2>
+    {% for order in orders %}
+      <div style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; font-size:14px;">
+        <span>Покупатель: {{ order.buyer.username }}</span>
+        <strong>{{ order.price }} ₽</strong>
+      </div>
+    {% empty %}
+      <div style="color:var(--muted); font-size:14px;">Сделок по этому лоту пока не было.</div>
+    {% endfor %}
+  </div>
+{% endblock %}

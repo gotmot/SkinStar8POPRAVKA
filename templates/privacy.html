@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.privacy }} — SkinStar{% endblock %}
+{% block content %}
+  <div class="card" style="max-width:560px; margin:0 auto;">
+    <h1 style="margin-top:0; font-size:22px;">{{ t.privacy }}</h1>
+    <form method="post" style="display:grid; gap:14px;">
+      {% csrf_token %}
+      <label style="display:flex; align-items:center; gap:10px; color:var(--text);">
+        <input type="checkbox" name="show_balance" style="width:auto;" {% if profile.show_balance %}checked{% endif %}>
+        {% if ui_lang == 'en' %}Show balance in header and profile{% else %}Показывать баланс в шапке и профиле{% endif %}
+      </label>
+      <label style="display:flex; align-items:center; gap:10px; color:var(--text);">
+        <input type="checkbox" name="privacy_accepted" style="width:auto;" {% if profile.privacy_accepted %}checked{% endif %}>
+        {% if ui_lang == 'en' %}Accept marketplace data rules{% else %}Подтверждаю правила обработки данных маркетплейса{% endif %}
+      </label>
+      <button class="btn btn-primary" type="submit">{{ t.save }}</button>
+    </form>
+  </div>
+{% endblock %}

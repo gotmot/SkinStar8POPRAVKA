@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.inventory }} — SkinStar{% endblock %}
+{% block content %}
+  <h1 style="margin-top:0; font-size:24px;">{{ t.inventory }}</h1>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px; margin-bottom:24px;">
+    {% for skin in skins %}
+      <div class="card" style="display:grid; gap:12px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted);">
+          <span>{{ skin.game }} · {{ skin.wear }}</span>
+          <span>{% if skin.is_listed %}{% if ui_lang == 'en' %}Listed{% else %}На продаже{% endif %}{% else %}{% if ui_lang == 'en' %}Stored{% else %}В запасе{% endif %}{% endif %}</span>
+        </div>
+        <a href="{% url 'skin_detail' skin.id %}" style="font-weight:700; font-size:16px;">{{ skin.title }}</a>
+        <div style="color:var(--muted); font-size:13px;">{{ skin.price }} ₽</div>
+        <form method="post" action="{% url 'skin_sell' skin.id %}" style="display:flex; gap:8px;">
+          {% csrf_token %}
+          <input type="text" name="price" value="{{ skin.price }}" placeholder="Price">
+          <button class="btn btn-primary" type="submit">{{ t.sell }}</button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="card">{{ t.no_items }} <a href="{% url 'market' %}" style="color:var(--accent);">{{ t.market }}</a></div>
+    {% endfor %}
+  </div>
+
+  <div id="topup" class="card" style="margin-bottom:24px;">
+    <h2 style="margin-top:0; font-size:18px;">{% if ui_lang == 'en' %}Top up balance{% else %}Пополнение баланса{% endif %}</h2>
+    <form method="post" action="{% url 'wallet_topup' %}" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{% url 'inventory' %}">
+      <input type="text" name="amount" placeholder="500" style="max-width:200px;" required>
+      <button class="btn btn-primary" type="submit">{{ t.topup }}</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0; font-size:18px;">{% if ui_lang == 'en' %}Order history{% else %}История заказов{% endif %}</h2>
+    {% for order in orders %}
+      <div style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; font-size:14px;">
+        <span>{{ order.skin.title }}</span>
+        <strong>{{ order.price }} ₽</strong>
+      </div>
+    {% empty %}
+      <div style="color:var(--muted); font-size:14px;">{{ t.no_items }}</div>
+    {% endfor %}
+  </div>
+{% endblock %}
